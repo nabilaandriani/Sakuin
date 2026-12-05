@@ -1,8 +1,8 @@
 const pool = require('../config/db');
 const bcrypt = require('bcryptjs');
-const nodemailer = require('nodemailer');
 const otpGenerator = require('otp-generator');
 const jwt = require("jsonwebtoken");
+const { sendEmail } = require('../utils/sendEmail');
 
 
   "MAIL_USER:",
@@ -95,9 +95,7 @@ const register = async (req, res) => {
     );
 
     // kirim email OTP
-    await transporter.sendMail({
-      from:
-        `"CerminSaku" <${process.env.MAIL_USER}>`,
+    await sendEmail({
       to: email,
       subject:
         'Verifikasi OTP Sakuin',
@@ -418,10 +416,7 @@ const sendResetOtp =
       );
 
       // KIRIM EMAIL
-      await transporter.sendMail({
-        from:
-          `"Sakuin" <${process.env.MAIL_USER}>`,
-
+      await sendEmail({
         to: email,
 
         subject:
