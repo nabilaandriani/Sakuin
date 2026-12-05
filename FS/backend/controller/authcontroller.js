@@ -4,26 +4,6 @@ const otpGenerator = require('otp-generator');
 const jwt = require("jsonwebtoken");
 const { sendEmail } = require('../utils/sendEmail');
 
-
-  "MAIL_USER:",
-  process.env.MAIL_USER
-
-
-
-  "MAIL_PASS:",
-  process.env.MAIL_PASS
-
-// EMAIL TRANSPORTER
-const transporter = nodemailer.createTransport({
-  host: process.env.MAIL_HOST,
-  port: process.env.MAIL_PORT,
-  secure: true,
-  auth: {
-    user: process.env.MAIL_USER,
-    pass: process.env.MAIL_PASS
-  }
-});
-
 // 1. REGISTER + KIRIM OTP
 const register = async (req, res) => {
   try {
