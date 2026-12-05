@@ -62,7 +62,7 @@ export default function VerifyOtp() {
     try {
       const response =
         await fetch(
-          "http://localhost:3000/api/auth/verify-otp",
+          "import.meta.env.VITE_API_URL/api/auth/verify-otp",
           {
             method: "POST",
             headers: {
