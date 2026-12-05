@@ -35,8 +35,7 @@ const resolveSavingId = (type, savingId) =>
 // GET
 const getTransactions = async (req, res) => {
   try {
-    const { userId } = req.query;
-    console.log("USER ID SUMMARY:", userId);
+    const userId = req.user.id;
 
     const result = await pool.query(
       "SELECT * FROM transactions WHERE user_id = $1 ORDER BY id DESC",
@@ -58,7 +57,7 @@ const getTransactions = async (req, res) => {
 
 // POST
 const createTransaction = async (req, res) => {
-  const { title, category, amount, type, date, user_id } = req.body;
+  const { title, category, amount, type, date } = req.body; const user_id = req.user.id;
   const saving_id = resolveSavingId(type, req.body.saving_id);
 
   const client = await pool.connect();
@@ -95,7 +94,7 @@ const createTransaction = async (req, res) => {
 // PUT
 const updateTransaction = async (req, res) => {
   const { id } = req.params;
-  const { title, category, amount, type, date, user_id } = req.body;
+  const { title, category, amount, type, date } = req.body; const user_id = req.user.id;
   const saving_id = resolveSavingId(type, req.body.saving_id);
 
   const client = await pool.connect();
@@ -154,7 +153,7 @@ const updateTransaction = async (req, res) => {
 // DELETE
 const deleteTransaction = async (req, res) => {
   const { id } = req.params;
-  const { userId } = req.query;
+  const userId = req.user.id;
 
   const client = await pool.connect();
 
@@ -198,7 +197,7 @@ const deleteTransaction = async (req, res) => {
 // SUMMARY
 const getSummary = async (req, res) => {
   try {
-    const { userId } = req.query;
+    const userId = req.user.id;
 
     const result = await pool.query(
       `

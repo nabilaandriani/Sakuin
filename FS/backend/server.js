@@ -23,10 +23,10 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/ai", aiRoutes);
 
 app.get("/", (req, res) => {
-  res.json({ message: "CerminSaku API berjalan!", status: "OK" });
+  res.json({ message: "Sakuin API berjalan!", status: "OK" });
 });
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`Server CerminSaku berjalan di port ${PORT}`);
+  console.log(`Server Sakuin berjalan di port ${PORT}`);
 });

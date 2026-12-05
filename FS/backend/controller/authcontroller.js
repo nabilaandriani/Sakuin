@@ -4,15 +4,15 @@ const nodemailer = require('nodemailer');
 const otpGenerator = require('otp-generator');
 const jwt = require("jsonwebtoken");
 
-console.log(
+
   "MAIL_USER:",
   process.env.MAIL_USER
-);
 
-console.log(
+
+
   "MAIL_PASS:",
   process.env.MAIL_PASS
-);
+
 // EMAIL TRANSPORTER
 const transporter = nodemailer.createTransport({
   host: process.env.MAIL_HOST,

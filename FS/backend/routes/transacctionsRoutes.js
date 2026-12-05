@@ -4,6 +4,8 @@ require("express");
 const router =
 express.Router();
 
+const auth = require("../middleware/authMidlleware");
+
 const {
   getTransactions,
   createTransaction,
@@ -11,7 +13,7 @@ const {
   deleteTransaction,
   getSummary,
 } = require(
-  "../controllers/transactionController"
+  "../controller/transactioncontroller"
 );
 
 // SUMMARY
@@ -19,6 +21,9 @@ router.get(
   "/summary",
   getSummary
 );
+
+// AUTH
+router.get("/summary", auth, getSummary);
 
 // GET ALL
 router.get(
