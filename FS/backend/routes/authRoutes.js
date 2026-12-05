@@ -12,7 +12,7 @@ const {
   verifyResetOtp,
   resetPassword
 } = require(
-  '../controller/authController'
+  '../controller/authcontroller'
 );
 
 // REGISTER
@@ -52,4 +52,8 @@ router.post(
 );
 
 module.exports =
+<<<<<<< HEAD
   router;
+=======
+  router;
+>>>>>>> 97f1cb41abbc808278c31a86f253c6fc25380d3f
