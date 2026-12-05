@@ -4,7 +4,7 @@ import axios from "axios";
 import Sidebar from "../components/Sidebar";
 import "../style/transaction.css";
 import { useStreakContext } from "../components/StreakContext";
-import { useMonthlyBudget } from "../src/hooks/Usemonthlybudget";
+import { useMonthlyBudget } from "../src/hooks/useMonthlyBudget";
 import {
   filterByMonth,
   formatRupiah,
