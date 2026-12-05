@@ -23,7 +23,7 @@ import {
   Crown,
 } from "lucide-react";
 
-const BACKEND_URL = "import.meta.env.VITE_API_URL";
+const BACKEND_URL = import.meta.env.VITE_API_URL;
 
 function getToken() {
   return localStorage.getItem("token");
