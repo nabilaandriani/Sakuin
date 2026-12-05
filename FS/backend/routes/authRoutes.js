@@ -12,7 +12,7 @@ const {
   verifyResetOtp,
   resetPassword
 } = require(
-  '../controller/authController'
+  '../controller/authcontroller'
 );
 
 // REGISTER
