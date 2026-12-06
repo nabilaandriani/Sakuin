@@ -1,8 +1,5 @@
-const express =
-require("express");
-
-const router =
-express.Router();
+const express = require("express");
+const router = express.Router();
 
 const auth = require("../middleware/authMidlleware");
 
@@ -12,42 +9,12 @@ const {
   updateTransaction,
   deleteTransaction,
   getSummary,
-} = require(
-  "../controller/transactioncontroller"
-);
+} = require("../controller/transactioncontroller");
 
-// SUMMARY
-router.get(
-  "/summary",
-  getSummary
-);
-
-// AUTH
 router.get("/summary", auth, getSummary);
+router.get("/", auth, getTransactions);
+router.post("/", auth, createTransaction);
+router.put("/:id", auth, updateTransaction);
+router.delete("/:id", auth, deleteTransaction);
 
-// GET ALL
-router.get(
-  "/",
-  getTransactions
-);
-
-// CREATE
-router.post(
-  "/",
-  createTransaction
-);
-
-// UPDATE
-router.put(
-  "/:id",
-  updateTransaction
-);
-
-// DELETE
-router.delete(
-  "/:id",
-  deleteTransaction
-);
-
-module.exports =
-router;
+module.exports = router;
