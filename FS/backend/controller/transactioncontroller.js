@@ -56,6 +56,7 @@ const getTransactions = async (req, res) => {
 };
 
 // POST
+console.log("DEBUG req.user:", req.user, "| keys:", Object.keys(req));
 const createTransaction = async (req, res) => {
   const { title, category, amount, type, date } = req.body; const user_id = req.user.id;
   const saving_id = resolveSavingId(type, req.body.saving_id);
