@@ -14,6 +14,7 @@ import {
 
 import {
   Search,
+  RefreshCw,
   ChevronDown,
   Brain,
   Utensils,
@@ -1019,11 +1020,30 @@ export default function Transaction() {
                 )}
               </div>
 
-              {/* AI INSIGHT */}
               <div className="ai-insight-card">
                 <div className="ai-insight-header">
-                  <Brain size={18} />
-                  <span>Insight AI CerminSaku</span>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                    }}
+                  >
+                    <Brain size={18} />
+                    <span>Insight AI Sakuin</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={fetchAIInsight}
+                    className="ds-btn-refresh"
+                    disabled={aiLoading}
+                  >
+                    <RefreshCw
+                      size={13}
+                      className={aiLoading ? "ds-spin" : ""}
+                    />
+                  </button>
                 </div>
 
                 <h4>{aiLoading ? "Menganalisis..." : aiHeadline}</h4>
