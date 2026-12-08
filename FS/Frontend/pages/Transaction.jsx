@@ -1021,17 +1021,23 @@ export default function Transaction() {
               </div>
 
               <div className="ai-insight-card">
-                <div className="ai-insight-header">
+                <div
+                  className="ai-insight-header"
+                  style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    justifyContent: "space-between",
+                    width: "100%",
+                  }}
+                >
                   <div
                     style={{
                       display: "flex",
                       alignItems: "center",
-                      justifyContent: "space-between",
-                      width: "100%",
                       gap: "8px",
                     }}
                   >
-                    <Brain size={16} />
+                    <Brain size={18} />
                     <span>Insight AI Sakuin</span>
                   </div>
 
