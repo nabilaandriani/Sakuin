@@ -1026,10 +1026,12 @@ export default function Transaction() {
                     style={{
                       display: "flex",
                       alignItems: "center",
+                      justifyContent: "space-between",
+                      width: "100%",
                       gap: "8px",
                     }}
                   >
-                    <Brain size={18} />
+                    <Brain size={16} />
                     <span>Insight AI Sakuin</span>
                   </div>
 
