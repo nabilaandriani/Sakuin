@@ -5,17 +5,56 @@ const jwt = require("jsonwebtoken");
 const { sendEmail } = require('../utils/sendEmail');
 
 // 1. REGISTER + KIRIM OTP
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const escapeHtml = (value) =>
+  String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+const otpEmailHtml = (name, otp) => `
+  <div style="font-family: Arial; padding: 24px; background:#f8fafc;">
+    <h2 style="color:#0E4834;">Verifikasi Akun Sakuin</h2>
+    <p>Halo ${escapeHtml(name)},</p>
+    <p>Gunakan kode OTP berikut:</p>
+    <div style="font-size:32px; font-weight:bold; letter-spacing:8px; color:#10B981; margin:24px 0;">
+      ${otp}
+    </div>
+    <p>OTP berlaku selama <b>5 menit</b></p>
+  </div>
+`;
+
 const register = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const name = String(req.body.name ?? '').trim();
+    const email = String(req.body.email ?? '').trim().toLowerCase();
+    const password = String(req.body.password ?? '');
+
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Semua data wajib diisi!'
+      });
+    }
+
+    if (!EMAIL_REGEX.test(email)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Format email tidak valid!'
+      });
+    }
 
     const userExist = await pool.query(
-      'SELECT id, is_verified FROM users WHERE email = $1',
+      'SELECT id, is_verified FROM users WHERE LOWER(email) = $1',
       [email]
     );
 
-    // hanya blok kalau sudah terverifikasi
-    if (userExist.rows.length > 0 && userExist.rows[0].is_verified) {
+    const existing = userExist.rows[0];
+
+    if (existing && existing.is_verified) {
       return res.status(400).json({
         success: false,
         message: 'Email sudah terdaftar!'
@@ -30,15 +69,15 @@ const register = async (req, res) => {
       lowerCaseAlphabets: false,
       specialChars: false
     });
+
     const otpExpired = new Date(Date.now() + 5 * 60 * 1000);
 
-    if (userExist.rows.length > 0) {
-      // belum verifikasi → timpa data lama, kirim OTP baru
+    if (existing) {
       await pool.query(
         `UPDATE users
-         SET name = $1, password = $2, otp = $3, otp_expired_at = $4
-         WHERE email = $5`,
-        [name, hashedPassword, otp, otpExpired, email]
+         SET name = $1, email = $2, password = $3, otp = $4, otp_expired_at = $5
+         WHERE id = $6`,
+        [name, email, hashedPassword, otp, otpExpired, existing.id]
       );
     } else {
       await pool.query(
@@ -48,7 +87,20 @@ const register = async (req, res) => {
       );
     }
 
-    await sendEmail({ /* ...sama seperti sebelumnya... */ });
+    try {
+      await sendEmail({
+        to: email,
+        subject: 'Verifikasi OTP Sakuin',
+        html: otpEmailHtml(name, otp)
+      });
+    } catch (mailError) {
+      console.error('Gagal kirim email OTP ke', JSON.stringify(email), mailError);
+
+      return res.status(502).json({
+        success: false,
+        message: 'Gagal mengirim email OTP. Coba lagi beberapa saat.'
+      });
+    }
 
     res.status(200).json({
       success: true,
@@ -57,7 +109,11 @@ const register = async (req, res) => {
     });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ success: false, message: 'Terjadi kesalahan server' });
+
+    res.status(500).json({
+      success: false,
+      message: 'Terjadi kesalahan server'
+    });
   }
 };
 
