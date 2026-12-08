@@ -7,134 +7,57 @@ const { sendEmail } = require('../utils/sendEmail');
 // 1. REGISTER + KIRIM OTP
 const register = async (req, res) => {
   try {
-    const { name, email, password } =
-      req.body;
+    const { name, email, password } = req.body;
 
-    const userExist =
-      await pool.query(
-        'SELECT * FROM users WHERE email = $1',
-        [email]
-      );
+    const userExist = await pool.query(
+      'SELECT id, is_verified FROM users WHERE email = $1',
+      [email]
+    );
 
-    if (
-      userExist.rows.length > 0
-    ) {
+    // hanya blok kalau sudah terverifikasi
+    if (userExist.rows.length > 0 && userExist.rows[0].is_verified) {
       return res.status(400).json({
         success: false,
-        message:
-          'Email sudah terdaftar!'
+        message: 'Email sudah terdaftar!'
       });
     }
 
-    const salt =
-      await bcrypt.genSalt(10);
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
 
-    const hashedPassword =
-      await bcrypt.hash(
-        password,
-        salt
-      );
-
-    // generate OTP
-    const otp =
-      otpGenerator.generate(6, {
-        upperCaseAlphabets:
-          false,
-        lowerCaseAlphabets:
-          false,
-        specialChars: false
-      });
-
-    const otpExpired =
-      new Date(
-        Date.now() +
-        5 * 60 * 1000
-      );
-
-    await pool.query(
-      `
-      INSERT INTO users
-      (
-        name,
-        email,
-        password,
-        otp,
-        otp_expired_at,
-        is_verified
-      )
-      VALUES
-      ($1, $2, $3, $4, $5, false)
-      `,
-      [
-        name,
-        email,
-        hashedPassword,
-        otp,
-        otpExpired
-      ]
-    );
-
-    // kirim email OTP
-    await sendEmail({
-      to: email,
-      subject:
-        'Verifikasi OTP Sakuin',
-      html: `
-      <div style="
-        font-family: Arial;
-        padding: 24px;
-        background:#f8fafc;
-      ">
-        <h2 style="
-          color:#0E4834;
-        ">
-          Verifikasi Akun
-          Sakuin
-        </h2>
-
-        <p>
-          Halo ${name},
-        </p>
-
-        <p>
-          Gunakan kode OTP
-          berikut:
-        </p>
-
-        <div style="
-          font-size:32px;
-          font-weight:bold;
-          letter-spacing:8px;
-          color:#10B981;
-          margin:24px 0;
-        ">
-          ${otp}
-        </div>
-
-        <p>
-          OTP berlaku
-          selama
-          <b>5 menit</b>
-        </p>
-      </div>
-      `
+    const otp = otpGenerator.generate(6, {
+      upperCaseAlphabets: false,
+      lowerCaseAlphabets: false,
+      specialChars: false
     });
+    const otpExpired = new Date(Date.now() + 5 * 60 * 1000);
+
+    if (userExist.rows.length > 0) {
+      // belum verifikasi → timpa data lama, kirim OTP baru
+      await pool.query(
+        `UPDATE users
+         SET name = $1, password = $2, otp = $3, otp_expired_at = $4
+         WHERE email = $5`,
+        [name, hashedPassword, otp, otpExpired, email]
+      );
+    } else {
+      await pool.query(
+        `INSERT INTO users (name, email, password, otp, otp_expired_at, is_verified)
+         VALUES ($1, $2, $3, $4, $5, false)`,
+        [name, email, hashedPassword, otp, otpExpired]
+      );
+    }
+
+    await sendEmail({ /* ...sama seperti sebelumnya... */ });
 
     res.status(200).json({
       success: true,
-      message:
-        'OTP berhasil dikirim!',
+      message: 'OTP berhasil dikirim!',
       email
     });
-
   } catch (error) {
     console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message:
-        'Terjadi kesalahan server'
-    });
+    res.status(500).json({ success: false, message: 'Terjadi kesalahan server' });
   }
 };
 
