@@ -19,8 +19,8 @@ export default function VerifyOtp() {
   const navigate = useNavigate();
 
   const [email] = useState(
-    () => localStorage.getItem("verifyEmail")
-  );
+  () => sessionStorage.getItem("verifyEmail") || ""
+);
 
   const [otp, setOtp] = useState("");
   const [success, setSuccess] = useState(false);
