@@ -16,7 +16,7 @@ import "../style/login.css";
 import { GoArrowLeft } from "react-icons/go";
 
 const BACKEND_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:3000";
+  import.meta.env.VITE_API_URL || "http://import.meta.env.VITE_API_URL";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
