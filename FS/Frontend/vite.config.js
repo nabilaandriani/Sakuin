@@ -20,7 +20,7 @@ export default defineConfig({
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "img-src 'self' data: https:",
         "font-src 'self' data: https://fonts.gstatic.com https:",
-        "connect-src 'self' https://import.meta.env.VITE_API_URL https://generativelanguage.googleapis.com ws://localhost:5173 ws://127.0.0.1:5173",
+        "connect-src 'self' https://`${import.meta.env.VITE_API_URL}/api/profile`, https://generativelanguage.googleapis.com ws://localhost:5173 ws://127.0.0.1:5173",
         "object-src 'none'",
         "frame-ancestors 'none'",
         "base-uri 'self'",

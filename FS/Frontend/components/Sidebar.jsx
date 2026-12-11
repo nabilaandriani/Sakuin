@@ -54,7 +54,7 @@ const ACCOUNT_ITEMS = [
 // API CONFIGURATION
 // ======================================================
 
-const BACKEND_URL = "https://import.meta.env.VITE_API_URL";
+const BACKEND_URL = "https://`${import.meta.env.VITE_API_URL}/api/profile`,";
 
 // ======================================================
 // SIDEBAR COMPONENT

@@ -12,7 +12,7 @@ import logo from "../asset/logo.png";
 import "../style/login.css";
 
 const BACKEND_URL =
-  import.meta.env.VITE_API_URL || "https://import.meta.env.VITE_API_URL";
+  `${import.meta.env.VITE_API_URL}/api/profile`, || "https://`${import.meta.env.VITE_API_URL}/api/profile`,";
 
 export default function VerifyOtp() {
   const navigate = useNavigate();

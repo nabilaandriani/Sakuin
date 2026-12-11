@@ -66,7 +66,7 @@ export default function VerifyResetOtp() {
 
       const response =
         await fetch(
-          `${import.meta.env.VITE_API_URL || "https://import.meta.env.VITE_API_URL"}/api/auth/verify-reset-otp`,
+          `${`${import.meta.env.VITE_API_URL}/api/profile`, || "https://`${import.meta.env.VITE_API_URL}/api/profile`,"}/api/auth/verify-reset-otp`,
           {
             method: "POST",
 

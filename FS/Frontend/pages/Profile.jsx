@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 
 const BACKEND_URL =
-  (import.meta.env.VITE_API_URL || "https://localhost:3000").replace(/\/+$/, "");
+  `${import.meta.env.VITE_API_URL}/api/profile`
 
 
 

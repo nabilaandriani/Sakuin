@@ -26,7 +26,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 
-const BACKEND_URL = import.meta.env.VITE_API_URL || "https://import.meta.env.VITE_API_URL";
+const BACKEND_URL = `${import.meta.env.VITE_API_URL}/api/profile` 
 
 const apiClient = axios.create({
   baseURL: BACKEND_URL,
