@@ -16,7 +16,7 @@ import "../style/login.css";
 import { GoArrowLeft } from "react-icons/go";
 
 const BACKEND_URL =
-  import.meta.env.VITE_API_URL || "http://import.meta.env.VITE_API_URL";
+  (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/+$/, "");
 
 export default function Login() {
   const navigate = useNavigate();
