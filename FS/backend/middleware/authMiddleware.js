@@ -3,7 +3,7 @@ const jwt = require("jsonwebtoken");
 
 const authMiddleware = (req, res, next) => {
   try {
-    const jwtSecret = process.env.JWT_SECRE?.trim();
+    const jwtSecret = process.env.JWT_SECRET?.trim();
 
     if (
       typeof jwtSecret !== "string" ||
