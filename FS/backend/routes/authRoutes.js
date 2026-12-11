@@ -13,7 +13,7 @@ const {
   resetPassword,
   logout,
   getMe,
-} = require("../controller/authController");
+} = require("../controller/authcontroller");
 
 router.post("/register", register);
 router.post("/verify-otp", verifyOtp);
