@@ -134,7 +134,7 @@ export default function Login() {
 
     try {
       const response = await fetch(
-        `${BACKEND_URL}/api/auth/login`,
+        `${BACKEND_URL}/api/profile`,
         {
           method: "POST",
           credentials: "include",
