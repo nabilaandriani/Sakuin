@@ -1,11 +1,10 @@
-
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Sidebar from "../components/Sidebar";
 import "../style/transaction.css";
 import { useStreakContext } from "../components/StreakContext";
-import { useMonthlyBudget } from "../src/hooks/Usemonthlybudget";
+import { useMonthlyBudget } from "../src/hooks/useMonthlyBudget";
 import {
   filterByMonth,
   formatRupiah,
@@ -15,6 +14,7 @@ import {
 
 import {
   Search,
+  RefreshCw,
   ChevronDown,
   Brain,
   Utensils,
@@ -50,11 +50,8 @@ import {
   PieChart,
 } from "lucide-react";
 
-/* =========================================================
-   API CONFIGURATION
-========================================================= */
-
-const BACKEND_URL = "http://localhost:3000";
+const BACKEND_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 const apiClient = axios.create({
   baseURL: BACKEND_URL,
@@ -65,11 +62,18 @@ const apiClient = axios.create({
   },
 });
 
-/*
-  Tidak menggunakan Authorization Bearer Token.
-  Autentikasi dikirim melalui HttpOnly Cookie.
-*/
+apiClient.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("token");
 
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    return config;
+  },
+  (error) => Promise.reject(error),
+);
 /* =========================================================
    CONSTANT
 ========================================================= */
@@ -136,6 +140,17 @@ const CATEGORY_ICONS = {
 /* =========================================================
    HELPER
 ========================================================= */
+
+function getUser() {
+  try {
+    const data = localStorage.getItem("userData");
+    if (!data) return null;
+    return JSON.parse(data);
+  } catch (error) {
+    console.error("userData tidak valid:", error);
+    return null;
+  }
+}
 
 function getCategoryFromAI(category) {
   if (!category) return "Lainnya";
@@ -276,7 +291,6 @@ export default function Transaction() {
   /* =======================================================
      DATA STATE
   ======================================================= */
-
   const [transactions, setTransactions] = useState([]);
   const [savings, setSavings] = useState([]);
   const [formData, setFormData] = useState(createDefaultForm);
@@ -294,7 +308,6 @@ export default function Transaction() {
   /* =======================================================
      TOAST
   ======================================================= */
-
   const [toastMessage, setToastMessage] = useState("");
   const [showToast, setShowToast] = useState(false);
   const [toastType, setToastType] = useState("success");
@@ -726,7 +739,6 @@ export default function Transaction() {
   /* =======================================================
      DELETE
   ======================================================= */
-
   const confirmDelete = (id) => {
     setItemToDelete(id);
     setDeleteModal(true);
@@ -784,7 +796,6 @@ export default function Transaction() {
   /* =======================================================
      CREATE / EDIT
   ======================================================= */
-
   const openCreateModal = () => {
     setEditingId(null);
     setFormData(createDefaultForm());
@@ -793,7 +804,6 @@ export default function Transaction() {
 
   const openEditModal = (item) => {
     setEditingId(item.id);
-
     setFormData({
       title: item.title || "",
       category: item.category || "",
@@ -808,7 +818,6 @@ export default function Transaction() {
           ? String(item.saving_id ?? item.savingId)
           : "",
     });
-
     setOpenModal(true);
   };
 
@@ -854,7 +863,6 @@ export default function Transaction() {
       setShowBudgetWarning(true);
       return;
     }
-
     openCreateModal();
   };
 
@@ -1215,7 +1223,6 @@ export default function Transaction() {
       {/* =====================================================
           MAIN CONTENT
       ===================================================== */}
-
       <div className="viewport-content-wrapper">
         <div className="ambient-blur-sphere sphere-one"></div>
         <div className="ambient-blur-sphere sphere-two"></div>
@@ -1240,7 +1247,6 @@ export default function Transaction() {
                 <BookOpen size={14} />
                 <span>Panduan</span>
               </button>
-
               <button
                 className="utility-secondary-btn"
                 onClick={openBudgetModal}
@@ -1248,7 +1254,6 @@ export default function Transaction() {
                 <Settings2 size={14} />
                 <span>Atur Budget</span>
               </button>
-
               <button
                 className="neon-emerald-btn"
                 onClick={handleTriggerCreateTransaction}
@@ -1309,7 +1314,6 @@ export default function Transaction() {
               </div>
 
               {/* INFLOW / OUTFLOW */}
-
               <div className="twin-bento-grid">
                 <div className="bento-subcard inflow">
                   <div className="subcard-header">
@@ -1407,7 +1411,6 @@ export default function Transaction() {
                     >
                       <PieChart size={14} />
                     </div>
-
                     <span
                       className="subcard-title"
                       style={{ fontWeight: "600" }}
@@ -2371,7 +2374,6 @@ export default function Transaction() {
                   </div>
                 )}
             </div>
-
             <div className="sheet-action-footer">
               <button
                 className="sheet-btn-cancel"
@@ -2400,7 +2402,6 @@ export default function Transaction() {
           <div className="sheet-modal-body limit-modal-size">
             <div className="sheet-header">
               <h2>Atur Jatah Bulanan</h2>
-
               <button
                 className="sheet-close-circle"
                 onClick={() => setOpenLimitModal(false)}

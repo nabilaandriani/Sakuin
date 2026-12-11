@@ -26,15 +26,15 @@ import {
   RefreshCw,
 } from "lucide-react";
 
-const BACKEND_URL = "http://localhost:3000";
+const BACKEND_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 const apiClient = axios.create({
-  baseURL: "http://localhost:3000",
+  baseURL: BACKEND_URL,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
-    Accept: "application/json",
   },
+  timeout: 30000,
 });
 
 const fmt = (n) =>
@@ -149,24 +149,24 @@ export default function Dashboard() {
       try {
         const response = await apiClient.get("/api/auth/me");
 
-        const authenticatedUser =
-          response.data?.data ?? response.data?.user;
+        const authenticatedUser = response.data?.data ?? response.data?.user;
 
         if (!response.data?.success || !authenticatedUser?.id) {
           navigate("/login", { replace: true });
           return;
         }
 
-        setUser(authenticatedUser);
-
+        if (active) {
+          setUser(authenticatedUser);
+        }
       } catch (error) {
         console.error(
           "Gagal memeriksa sesi:",
-          error.response?.data || error.message
+          error.response?.data || error.message,
         );
 
         if (active) {
-          navigate("/login");
+          navigate("/login", { replace: true });
         }
       } finally {
         if (active) {
@@ -233,7 +233,6 @@ export default function Dashboard() {
   // ============================================================
   // FETCH SEMUA DATA
   // ============================================================
-    
   const fetchSemua = useCallback(async () => {
     if (!userId) {
       console.warn("User belum tersedia.");
@@ -260,7 +259,7 @@ export default function Dashboard() {
       } catch (error) {
         console.error(
           "Gagal mengambil savings:",
-          error.response?.data || error.message
+          error.response?.data || error.message,
         );
       }
 
@@ -305,11 +304,9 @@ export default function Dashboard() {
             .map((tx) => {
               const d = new Date(tx.date);
 
-              return Number.isNaN(d.getTime())
-                ? null
-                : d.getFullYear();
+              return Number.isNaN(d.getTime()) ? null : d.getFullYear();
             })
-            .filter(Boolean)
+            .filter(Boolean),
         ),
       ].sort((a, b) => b - a);
 
@@ -320,20 +317,12 @@ export default function Dashboard() {
       }
 
       setYears(daftarTahun);
-
     } catch (error) {
       console.error(
         "Gagal mengambil data dashboard:",
-        error.response?.data || error.message
+        error.response?.data || error.message,
       );
 
-      if (error.response?.status === 401) {
-        localStorage.removeItem("token");
-        localStorage.removeItem("userData");
-        localStorage.removeItem("isLogin");
-
-        navigate("/login");
-      }
     }
   }, [userId, selectedYear, navigate]);
 
@@ -541,7 +530,9 @@ export default function Dashboard() {
               : 0,
         });
 
-        setDashboardInsight(response.data?.data || null);
+        const insightData = response.data?.data ?? response.data;
+
+        setDashboardInsight(insightData || null);
 
         lastInsightKey.current = insightKey;
       } catch (error) {
@@ -682,12 +673,14 @@ export default function Dashboard() {
         top_k: 3,
       });
 
-      const data = response.data?.data;
+      const data = response.data?.data ?? response.data;
 
-      if (data?.category) {
+      const predictedCategory = data?.category ?? data?.predicted_category;
+
+      if (predictedCategory) {
         setForm((prev) => ({
           ...prev,
-          kategori: data.category,
+          kategori: predictedCategory,
         }));
       }
     } catch (error) {
@@ -1169,8 +1162,9 @@ export default function Dashboard() {
                       <div key={tx.id} className="tx-row">
                         <div className="tx-row-left">
                           <div className={`tx-icon-frame ${tx.type}`}>
-                            {ICON_MAP[normCat] ||
-                              ICON_MAP[tx.category] || <Wallet size={16} />}
+                            {ICON_MAP[normCat] || ICON_MAP[tx.category] || (
+                              <Wallet size={16} />
+                            )}
                           </div>
 
                           <div className="tx-info">

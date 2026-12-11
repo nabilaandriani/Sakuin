@@ -15,7 +15,10 @@ import logo from "../asset/logo.png";
 import "../style/login.css";
 import { GoArrowLeft } from "react-icons/go";
 
-const BACKEND_URL = "http://localhost:3000";
+const BACKEND_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:3000";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Register() {
   const navigate = useNavigate();
@@ -216,7 +219,6 @@ export default function Register() {
             </div>
 
             <span>{toast.message}</span>
-
           </div>
         </div>
       )}

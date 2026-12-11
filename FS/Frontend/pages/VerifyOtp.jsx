@@ -11,13 +11,14 @@ import {
 import logo from "../asset/logo.png";
 import "../style/login.css";
 
-const BACKEND_URL = "http://localhost:3000";
+const BACKEND_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 export default function VerifyOtp() {
   const navigate = useNavigate();
 
   const [email] = useState(
-    () => sessionStorage.getItem("verifyEmail")
+    () => localStorage.getItem("verifyEmail")
   );
 
   const [otp, setOtp] = useState("");
@@ -33,19 +34,11 @@ export default function VerifyOtp() {
   const toastTimer = useRef(null);
   const redirectTimer = useRef(null);
 
-  // ======================================================
-  // CHECK EMAIL
-  // ======================================================
-
   useEffect(() => {
     if (!email) {
       navigate("/register", { replace: true });
     }
   }, [email, navigate]);
-
-  // ======================================================
-  // CLEANUP TIMER
-  // ======================================================
 
   useEffect(() => {
     return () => {
@@ -58,10 +51,6 @@ export default function VerifyOtp() {
       }
     };
   }, []);
-
-  // ======================================================
-  // SHOW TOAST
-  // ======================================================
 
   const showToast = (message, type = "success") => {
     if (toastTimer.current) {
@@ -111,7 +100,7 @@ export default function VerifyOtp() {
       return;
     }
 
-    if (!/^\d{6}$/.test(otp)) {
+if (!/^\d{6}$/.test(otp)) {
       showToast(
         "Masukkan OTP yang terdiri dari 6 digit angka.",
         "error"
@@ -143,8 +132,7 @@ export default function VerifyOtp() {
         setSuccess(true);
         setOtp("");
 
-        // Hapus email sementara setelah verifikasi berhasil
-        sessionStorage.removeItem("verifyEmail");
+        localStorage.removeItem("verifyEmail");
 
         redirectTimer.current = setTimeout(() => {
           navigate("/login", { replace: true });
@@ -174,7 +162,7 @@ export default function VerifyOtp() {
   if (!email) {
     return null;
   }
-
+  
   return (
     <div className="login-page">
 

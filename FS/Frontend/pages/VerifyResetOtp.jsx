@@ -66,7 +66,7 @@ export default function VerifyResetOtp() {
 
       const response =
         await fetch(
-          "http://localhost:3000/api/auth/verify-reset-otp",
+          `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/auth/verify-reset-otp`,
           {
             method: "POST",
 

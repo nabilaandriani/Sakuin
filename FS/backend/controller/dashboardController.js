@@ -106,10 +106,9 @@ const getDashboardSummary = async (req, res) => {
       [userId]
     );
 
-    // ==================================================
+    // =========================
     // KONVERSI HASIL
-    // ==================================================
-
+    // =========================
     const totalIncome = Number(
       incomeResult.rows[0]?.total_income || 0
     );

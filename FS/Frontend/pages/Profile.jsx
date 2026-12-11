@@ -23,7 +23,12 @@ import {
   Crown,
 } from "lucide-react";
 
-const BACKEND_URL = "http://localhost:3000";
+const BACKEND_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:3000";
+
+function getToken() {
+  return localStorage.getItem("token");
+}
 
 async function apiFetch(path, opts = {}) {
   const { headers, ...restOptions } = opts;
@@ -33,6 +38,7 @@ async function apiFetch(path, opts = {}) {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      Authorization: getToken() ? `Bearer ${getToken()}` : "",
       ...headers,
     },
   });

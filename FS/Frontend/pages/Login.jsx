@@ -15,7 +15,8 @@ import logo from "../asset/logo.png";
 import "../style/login.css";
 import { GoArrowLeft } from "react-icons/go";
 
-const BACKEND_URL = "http://localhost:3000";
+const BACKEND_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -28,7 +29,7 @@ export default function Login() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const toastTimer = useRef(null);
-
+  
   const [toast, setToast] = useState({
     show: false,
     message: "",

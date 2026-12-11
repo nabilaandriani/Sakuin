@@ -42,14 +42,30 @@ import {
    API CONFIGURATION
 ===================================================== */
 
+const BACKEND_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:3000";
+
 const apiClient = axios.create({
-  baseURL: "http://localhost:3000",
+  baseURL: BACKEND_URL,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json",
   },
 });
+
+apiClient.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("token");
+
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
 export default function Transaction() {
   const navigate = useNavigate();
@@ -66,8 +82,7 @@ export default function Transaction() {
   ===================================================== */
 
   const [openDropdown, setOpenDropdown] = useState(false);
-
-  const [selectedCategory, setSelectedCategory] =
+    const [selectedCategory, setSelectedCategory] =
     useState("Semua Kategori");
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -965,12 +980,14 @@ export default function Transaction() {
                       className="budget-icon"
                     />
 
-                    <h5>Limit Pengeluaran Bulanan</h5>
+                    <h5>
+                      Limit Pengeluaran Bulanan
+                    </h5>
                   </div>
-
                   <div className="budget-actions-hub">
                     <span className="budget-percentage">
-                      {budgetPercentage}% Terpakai
+                      {budgetPercentage}%
+                      Terpakai
                     </span>
 
                     <button
