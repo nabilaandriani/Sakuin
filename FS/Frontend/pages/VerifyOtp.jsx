@@ -11,8 +11,9 @@ import {
 import logo from "../asset/logo.png";
 import "../style/login.css";
 
-const BACKEND_URL =
-  `${import.meta.env.VITE_API_URL}/api/profile`
+const BACKEND_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:3000"
+).replace(/\/+$/, "");
 
 export default function VerifyOtp() {
   const navigate = useNavigate();

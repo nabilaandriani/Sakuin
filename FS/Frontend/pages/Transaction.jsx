@@ -50,8 +50,9 @@ import {
   PieChart,
 } from "lucide-react";
 
-const BACKEND_URL =
-  `${import.meta.env.VITE_API_URL}/api/profile`
+const BACKEND_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:3000"
+).replace(/\/+$/, "");
 
 const apiClient = axios.create({
   baseURL: BACKEND_URL,
