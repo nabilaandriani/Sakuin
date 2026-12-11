@@ -1,12 +1,7 @@
-
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
-import {
-  CheckCircle,
-  AlertCircle,
-  ShieldCheck,
-} from "lucide-react";
+import { CheckCircle, AlertCircle, ShieldCheck } from "lucide-react";
 
 import logo from "../asset/logo.png";
 import "../style/login.css";
@@ -18,9 +13,7 @@ const BACKEND_URL = (
 export default function VerifyOtp() {
   const navigate = useNavigate();
 
-  const [email] = useState(
-  () => sessionStorage.getItem("verifyEmail") || ""
-);
+  const [email] = useState(() => sessionStorage.getItem("verifyEmail") || "");
 
   const [otp, setOtp] = useState("");
   const [success, setSuccess] = useState(false);
@@ -77,9 +70,7 @@ export default function VerifyOtp() {
   // ======================================================
 
   const handleOtpChange = (e) => {
-    const value = e.target.value
-      .replace(/\D/g, "")
-      .slice(0, 6);
+    const value = e.target.value.replace(/\D/g, "").slice(0, 6);
 
     setOtp(value);
   };
@@ -96,36 +87,30 @@ export default function VerifyOtp() {
     if (!email) {
       showToast(
         "Email verifikasi tidak ditemukan. Silakan daftar kembali.",
-        "error"
+        "error",
       );
       return;
     }
 
-if (!/^\d{6}$/.test(otp)) {
-      showToast(
-        "Masukkan OTP yang terdiri dari 6 digit angka.",
-        "error"
-      );
+    if (!/^\d{6}$/.test(otp)) {
+      showToast("Masukkan OTP yang terdiri dari 6 digit angka.", "error");
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(
-        `${BACKEND_URL}/api/auth/verify-otp`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            email,
-            otp,
-          }),
-        }
-      );
+      const response = await fetch(`${BACKEND_URL}/api/auth/verify-otp`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          otp,
+        }),
+      });
 
       const data = await response.json();
 
@@ -139,18 +124,12 @@ if (!/^\d{6}$/.test(otp)) {
           navigate("/login", { replace: true });
         }, 1800);
       } else {
-        showToast(
-          data.message || "Verifikasi OTP gagal.",
-          "error"
-        );
+        showToast(data.message || "Verifikasi OTP gagal.", "error");
       }
     } catch (error) {
       console.error("OTP verification error:", error);
 
-      showToast(
-        "Terjadi kesalahan koneksi ke server.",
-        "error"
-      );
+      showToast("Terjadi kesalahan koneksi ke server.", "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -163,15 +142,13 @@ if (!/^\d{6}$/.test(otp)) {
   if (!email) {
     return null;
   }
-  
+
   return (
     <div className="login-page">
-
       {/* TOAST */}
       {toast.show && (
         <div className={`toast-login ${toast.type}`}>
           <div className="toast-content-login">
-
             <div className="toast-icon-wrapper">
               {toast.type === "success" ? (
                 <CheckCircle size={18} />
@@ -181,7 +158,6 @@ if (!/^\d{6}$/.test(otp)) {
             </div>
 
             <span>{toast.message}</span>
-
           </div>
         </div>
       )}
@@ -190,30 +166,22 @@ if (!/^\d{6}$/.test(otp)) {
       <div className="login-ambient-glow login-sphere-two"></div>
 
       <div className="login-central-shell">
-
         <div className="login-logo">
           <img src={logo} alt="Logo Sakuin" />
         </div>
 
         <div className="login-card">
-
           {!success ? (
             <>
-
               <div
                 style={{
                   textAlign: "center",
                   marginBottom: "22px",
                 }}
               >
-                <ShieldCheck
-                  size={42}
-                  color="#0E4834"
-                />
+                <ShieldCheck size={42} color="#0E4834" />
 
-                <h2 style={{ marginTop: "12px" }}>
-                  Verifikasi OTP
-                </h2>
+                <h2 style={{ marginTop: "12px" }}>Verifikasi OTP</h2>
 
                 <p className="sub">
                   Masukkan kode OTP yang dikirim ke email kamu
@@ -231,11 +199,8 @@ if (!/^\d{6}$/.test(otp)) {
               </div>
 
               <form onSubmit={handleVerify}>
-
                 <div className="login-field-group">
-                  <label htmlFor="verification-otp">
-                    Kode OTP
-                  </label>
+                  <label htmlFor="verification-otp">Kode OTP</label>
 
                   <div className="input-box">
                     <input
@@ -260,36 +225,26 @@ if (!/^\d{6}$/.test(otp)) {
                 >
                   {isSubmitting ? "Memverifikasi..." : "Verifikasi"}
                 </button>
-
               </form>
-
             </>
           ) : (
-
             <div
               style={{
                 textAlign: "center",
                 padding: "20px 0",
               }}
             >
-              <div className="success-circle">
-                ✓
-              </div>
+              <div className="success-circle">✓</div>
 
               <h2>Verifikasi Berhasil</h2>
 
-              <p
-                className="sub"
-                style={{ marginTop: "12px" }}
-              >
+              <p className="sub" style={{ marginTop: "12px" }}>
                 Email kamu berhasil diverifikasi.
                 <br />
                 Mengalihkan ke login...
               </p>
             </div>
-
           )}
-
         </div>
       </div>
     </div>

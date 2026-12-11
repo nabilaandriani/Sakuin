@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef } from "react";
 import {
   User,
@@ -87,42 +86,28 @@ export default function Register() {
     const cleanEmail = email.trim().toLowerCase();
 
     // Validasi input kosong
-    if (
-      !cleanName ||
-      !cleanEmail ||
-      !password ||
-      !confirm
-    ) {
+    if (!cleanName || !cleanEmail || !password || !confirm) {
       showToast("Isi semua data terlebih dahulu!", "error");
       return;
     }
 
     // Validasi nama
     if (cleanName.length < 2 || cleanName.length > 100) {
-      showToast(
-        "Nama harus terdiri dari 2 sampai 100 karakter!",
-        "error"
-      );
+      showToast("Nama harus terdiri dari 2 sampai 100 karakter!", "error");
       return;
     }
 
     // Validasi email
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (
-      cleanEmail.length > 254 ||
-      !emailPattern.test(cleanEmail)
-    ) {
+    if (cleanEmail.length > 254 || !emailPattern.test(cleanEmail)) {
       showToast("Format email tidak valid!", "error");
       return;
     }
 
     // Validasi password
     if (password.length < 8 || password.length > 72) {
-      showToast(
-        "Password harus terdiri dari 8 sampai 72 karakter!",
-        "error"
-      );
+      showToast("Password harus terdiri dari 8 sampai 72 karakter!", "error");
       return;
     }
 
@@ -135,56 +120,44 @@ export default function Register() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(
-        `${BACKEND_URL}/api/auth/register`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            name: cleanName,
-            email: cleanEmail,
-            password,
-          }),
-        }
-      );
+      const response = await fetch(`${BACKEND_URL}/api/auth/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          name: cleanName,
+          email: cleanEmail,
+          password,
+        }),
+      });
 
       const data = await response.json();
 
       if (response.ok && data.success) {
-        // Simpan email sementara untuk proses verifikasi OTP.
-        // Tidak menyimpan password atau token autentikasi.
-        sessionStorage.setItem(
-          "verifyEmail",
-          email.trim().toLowerCase()
-        );
+        // Bersihkan email verifikasi sebelumnya
+        localStorage.removeItem("verifyEmail");
+        sessionStorage.removeItem("verifyEmail");
+
+        // Simpan email yang benar-benar digunakan untuk daftar
+        sessionStorage.setItem("verifyEmail", cleanEmail);
 
         setPassword("");
         setConfirm("");
 
-        showToast(
-          "OTP berhasil dikirim!",
-          "success"
-        );
+        showToast("OTP berhasil dikirim!", "success");
 
         setTimeout(() => {
           navigate("/verify-otp");
         }, 1200);
       } else {
-        showToast(
-          data.message || "Gagal mendaftar.",
-          "error"
-        );
+        showToast(data.message || "Gagal mendaftar.", "error");
       }
     } catch (error) {
       console.error("Register error:", error);
 
-      showToast(
-        "Terjadi kesalahan koneksi ke server.",
-        "error"
-      );
+      showToast("Terjadi kesalahan koneksi ke server.", "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -196,7 +169,6 @@ export default function Register() {
 
   return (
     <div className="login-page">
-
       <button
         className="login-back-btn"
         onClick={() => navigate("/")}
@@ -210,7 +182,6 @@ export default function Register() {
       {toast.show && (
         <div className={`toast-login ${toast.type}`}>
           <div className="toast-content-login">
-
             <div className="toast-icon-wrapper">
               {toast.type === "success" ? (
                 <CheckCircle size={20} />
@@ -228,16 +199,11 @@ export default function Register() {
       <div className="login-ambient-glow login-sphere-two"></div>
 
       <div className="login-central-shell">
-
         <div className="login-logo">
-          <img
-            src={logo}
-            alt="Logo Sakuin"
-          />
+          <img src={logo} alt="Logo Sakuin" />
         </div>
 
         <div className="login-card">
-
           <h2>Daftar Akun</h2>
 
           <p className="sub">
@@ -245,12 +211,9 @@ export default function Register() {
           </p>
 
           <form onSubmit={handleRegister}>
-
             {/* NAMA */}
             <div className="login-field-group">
-              <label htmlFor="register-name">
-                Nama Lengkap
-              </label>
+              <label htmlFor="register-name">Nama Lengkap</label>
 
               <div className="input-box">
                 <User size={16} />
@@ -271,9 +234,7 @@ export default function Register() {
 
             {/* EMAIL */}
             <div className="login-field-group">
-              <label htmlFor="register-email">
-                Email
-              </label>
+              <label htmlFor="register-email">Email</label>
 
               <div className="input-box">
                 <Mail size={16} />
@@ -294,9 +255,7 @@ export default function Register() {
 
             {/* PASSWORD */}
             <div className="login-field-group">
-              <label htmlFor="register-password">
-                Password
-              </label>
+              <label htmlFor="register-password">Password</label>
 
               <div className="input-box">
                 <Lock size={16} />
@@ -332,9 +291,7 @@ export default function Register() {
 
             {/* KONFIRMASI PASSWORD */}
             <div className="login-field-group">
-              <label htmlFor="register-confirm">
-                Konfirmasi Password
-              </label>
+              <label htmlFor="register-confirm">Konfirmasi Password</label>
 
               <div className="input-box">
                 <Lock size={16} />
@@ -369,26 +326,15 @@ export default function Register() {
             </div>
 
             {/* REGISTER BUTTON */}
-            <button
-              className="login-btn"
-              type="submit"
-              disabled={isSubmitting}
-            >
-              {isSubmitting
-                ? "Memproses..."
-                : "Daftar Sekarang"}
+            <button className="login-btn" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Memproses..." : "Daftar Sekarang"}
             </button>
-
           </form>
 
           <p className="bottom-text">
             Sudah punya akun?
-
-            <span onClick={() => navigate("/login")}>
-              {" "}Masuk
-            </span>
+            <span onClick={() => navigate("/login")}> Masuk</span>
           </p>
-
         </div>
       </div>
     </div>
