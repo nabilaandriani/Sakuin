@@ -25,21 +25,13 @@ const isProduction = process.env.NODE_ENV === "production";
 
 app.use(
   cors({
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-
-      return callback(new Error("Origin tidak diizinkan oleh CORS"));
-    },
+    origin: [
+      "https://sakuin.biz.id",
+      "https://www.sakuin.biz.id",
+    ],
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: [
-      "Content-Type",
-      "Authorization",
-      "X-CSRF-Token",
-    ],
-    optionsSuccessStatus: 204,
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 
@@ -107,6 +99,9 @@ const dashboardRoutes = require("./routes/dashboardRoutes");
 const profileRoutes = require("./routes/profileRoutes");
 const savingRoutes = require("./routes/savingRoutes");
 const aiRoutes = require("./routes/aiRoutes");
+
+app.use(express.json());
+app.use(cookieParser());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/transactions", transactionRoutes);
